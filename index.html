@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Team Outing — Kodaikanal 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap');
+
+  :root {
+    --neon-cyan: #00f5ff;
+    --neon-purple: #bf5fff;
+    --neon-green: #39ff14;
+    --neon-gold: #ffd700;
+    --bg-dark: #03070f;
+    --bg-card: rgba(0, 245, 255, 0.04);
+    --border-glow: rgba(0, 245, 255, 0.25);
+    --text-primary: #e0f7ff;
+    --text-dim: #7ab8c9;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    font-family: 'Exo 2', sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ── STAR CANVAS ── */
+  #starfield {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ── GRID OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .page-wrapper { position: relative; z-index: 1; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-mountain {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  .hero-content { position: relative; z-index: 1; }
+
+  .hero-badge {
+    display: inline-block;
+    border: 1px solid var(--neon-cyan);
+    color: var(--neon-cyan);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 4px;
+    padding: 6px 20px;
+    border-radius: 50px;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 0 18px rgba(0,245,255,0.3);
+    animation: pulseBorder 2.5s ease-in-out infinite;
+  }
+
+  @keyframes pulseBorder {
+    0%, 100% { box-shadow: 0 0 18px rgba(0,245,255,0.3); }
+    50% { box-shadow: 0 0 36px rgba(0,245,255,0.7); }
+  }
+
+  .hero h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(2.4rem, 7vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #00f5ff 0%, #bf5fff 60%, #ffd700 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 20px rgba(0,245,255,0.4));
+    margin-bottom: 1rem;
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    margin-bottom: 2rem;
+  }
+
+  .route-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(0,245,255,0.07);
+    border: 1px solid var(--border-glow);
+    padding: 12px 28px;
+    border-radius: 50px;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    backdrop-filter: blur(8px);
+    animation: fadeUp 1s ease 0.5s both;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .route-pill span.arrow { color: var(--neon-cyan); font-weight: bold; font-size: 1.3rem; }
+  .route-pill span.city { color: var(--neon-gold); font-family: 'Orbitron', sans-serif; font-size: 0.85rem; font-weight: 700; }
+
+  .hero-dates {
+    margin-top: 1.6rem;
+    font-size: 0.95rem;
+    color: var(--neon-purple);
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 2px;
+    animation: fadeUp 1s ease 0.8s both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    opacity: 0.5;
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    animation: bounce 2s ease-in-out infinite;
+  }
+
+  .scroll-hint svg { width: 18px; height: 18px; }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  /* ── SECTION ── */
+  section { padding: 60px 20px; max-width: 1100px; margin: 0 auto; }
+
+  .section-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 10px;
+    color: var(--neon-cyan);
+    text-shadow: 0 0 24px rgba(0,245,255,0.5);
+  }
+
+  .section-line {
+    width: 80px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+    margin: 0 auto 50px;
+  }
+
+  /* ── DAY CARD ── */
+  .day-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-glow);
+    border-radius: 20px;
+    padding: 30px 30px 40px;
+    margin-bottom: 50px;
+    backdrop-filter: blur(14px);
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow 0.3s;
+  }
+
+  .day-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--neon-cyan), var(--neon-purple), transparent);
+  }
+
+  .day-card:hover { box-shadow: 0 0 40px rgba(0,245,255,0.12); }
+
+  .day-card.day2::before { background: linear-gradient(90deg, transparent, var(--neon-purple), var(--neon-green), transparent); }
+  .day-card.day3::before { background: linear-gradient(90deg, transparent, var(--neon-gold), var(--neon-cyan), transparent); }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+  }
+
+  .day-icon-wrap {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    background: rgba(0,245,255,0.08);
+    border: 1px solid var(--border-glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .day-icon-wrap svg { width: 36px; height: 36px; }
+
+  .day-info h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--neon-cyan);
+    text-shadow: 0 0 12px rgba(0,245,255,0.5);
+  }
+
+  .day-card.day2 .day-info h2 { color: var(--neon-purple); text-shadow: 0 0 12px rgba(191,95,255,0.5); }
+  .day-card.day3 .day-info h2 { color: var(--neon-gold); text-shadow: 0 0 12px rgba(255,215,0,0.5); }
+
+  .day-info p { font-size: 0.88rem; color: var(--text-dim); margin-top: 4px; letter-spacing: 1px; }
+
+  /* ── TIMELINE ── */
+  .timeline { position: relative; padding-left: 36px; }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--neon-cyan), var(--neon-purple), transparent);
+    border-radius: 2px;
+  }
+
+  .day-card.day2 .timeline::before { background: linear-gradient(180deg, var(--neon-purple), var(--neon-green), transparent); }
+
+  .tl-item {
+    position: relative;
+    margin-bottom: 28px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .tl-item:last-child { margin-bottom: 0; }
+
+  .tl-dot {
+    position: absolute;
+    left: -31px;
+    top: 8px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--neon-cyan);
+    box-shadow: 0 0 10px var(--neon-cyan);
+    border: 2px solid var(--bg-dark);
+  }
+
+  .day-card.day2 .tl-dot { background: var(--neon-purple); box-shadow: 0 0 10px var(--neon-purple); }
+
+  .tl-time {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7rem;
+    color: var(--neon-cyan);
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+    opacity: 0.85;
+  }
+
+  .day-card.day2 .tl-time { color: var(--neon-purple); }
+
+  .tl-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .tl-icon { font-size: 1.2rem; }
+
+  .tl-detail {
+    font-size: 0.88rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+
+  .tl-detail strong { color: var(--neon-gold); }
+
+  .tl-detail ul { margin-left: 16px; margin-top: 6px; }
+  .tl-detail ul li { margin-bottom: 3px; }
+
+  /* ── NOTE BOX ── */
+  .note-box {
+    margin-top: 28px;
+    padding: 14px 20px;
+    background: rgba(255, 80, 80, 0.05);
+    border: 1px solid rgba(255,80,80,0.3);
+    border-radius: 12px;
+    font-size: 0.85rem;
+    color: #ff9e9e;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .note-box .note-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── CHECKLIST ── */
+  .checklist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-top: 10px;
+  }
+
+  .check-card {
+    background: rgba(191,95,255,0.05);
+    border: 1px solid rgba(191,95,255,0.2);
+    border-radius: 16px;
+    padding: 22px 24px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .check-card:hover { transform: translateY(-4px); box-shadow: 0 8px 32px rgba(191,95,255,0.15); }
+
+  .check-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--neon-purple);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.85rem;
+    color: var(--neon-purple);
+    flex-shrink: 0;
+    box-shadow: 0 0 12px rgba(191,95,255,0.4);
+  }
+
+  .check-text h4 { font-size: 0.95rem; font-weight: 600; color: var(--text-primary); margin-bottom: 5px; }
+  .check-text p  { font-size: 0.83rem; color: var(--text-dim); line-height: 1.6; }
+
+  /* ── ROUTE VISUAL ── */
+  .route-section { text-align: center; padding: 40px 20px; }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    padding: 40px 20px 60px;
+    border-top: 1px solid rgba(0,245,255,0.1);
+    margin-top: 40px;
+    position: relative;
+  }
+
+  .footer-msg {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1rem, 3vw, 1.6rem);
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+  }
+
+  .footer-sub { color: var(--text-dim); font-size: 0.85rem; letter-spacing: 2px; }
+
+  /* ── FLOATING PARTICLES ── */
+  .particle {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    animation: floatParticle linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes floatParticle {
+    0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.3; }
+    100% { transform: translateY(-20vh) scale(1); opacity: 0; }
+  }
+
+  /* ── GLITCH BADGE ── */
+  .glitch {
+    position: relative;
+    display: inline-block;
+  }
+
+  .glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  .glitch::before {
+    color: #ff004f;
+    -webkit-text-fill-color: #ff004f;
+    animation: glitch1 3s infinite;
+    clip-path: polygon(0 20%, 100% 20%, 100% 35%, 0 35%);
+  }
+
+  .glitch::after {
+    color: var(--neon-cyan);
+    -webkit-text-fill-color: var(--neon-cyan);
+    animation: glitch2 3s infinite;
+    clip-path: polygon(0 65%, 100% 65%, 100% 80%, 0 80%);
+  }
+
+  @keyframes glitch1 {
+    0%, 100% { transform: translate(0); }
+    20% { transform: translate(-3px, 0); }
+    40% { transform: translate(3px, 0); }
+    60% { transform: translate(-1px, 0); }
+  }
+
+  @keyframes glitch2 {
+    0%, 100% { transform: translate(0); }
+    20% { transform: translate(3px, 0); }
+    40% { transform: translate(-3px, 0); }
+    60% { transform: translate(1px, 0); }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .day-card { padding: 20px 16px 30px; }
+    .timeline { padding-left: 26px; }
+    .tl-dot { left: -22px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+<div class="page-wrapper">
+
+  <!-- ═══════════════════════════════════
+       HERO
+  ═══════════════════════════════════ -->
+  <div class="hero">
+    <!-- Mountain SVG -->
+    <svg class="hero-mountain" viewBox="0 0 1440 320" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="mtGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%"   stop-color="#00f5ff" stop-opacity="0.15"/>
+          <stop offset="50%"  stop-color="#bf5fff" stop-opacity="0.2"/>
+          <stop offset="100%" stop-color="#00f5ff" stop-opacity="0.1"/>
+        </linearGradient>
+      </defs>
+      <!-- Far mountains -->
+      <polygon points="0,320 200,100 400,240 600,60 800,200 1000,40 1200,180 1440,80 1440,320" fill="url(#mtGrad)"/>
+      <!-- Near foothills -->
+      <polygon points="0,320 100,220 250,290 450,180 600,270 750,160 950,260 1100,190 1300,250 1440,200 1440,320" fill="rgba(0,245,255,0.06)"/>
+      <!-- Snow caps -->
+      <polygon points="580,60 600,30 620,60" fill="white" opacity="0.5"/>
+      <polygon points="980,40 1000,10 1020,40" fill="white" opacity="0.4"/>
+      <polygon points="180,100 200,70 220,100" fill="white" opacity="0.35"/>
+    </svg>
+
+    <div class="hero-content">
+      <div class="hero-badge">TEAM OUTING 2026</div>
+      <h1 class="glitch" data-text="KODAIKANAL">KODAIKANAL</h1>
+      <p class="hero-sub">THE HILLS ARE CALLING &nbsp;·&nbsp; AUG 28 – 30</p>
+
+      <div class="route-pill">
+        <span class="city">Chennai</span>
+        <span class="arrow">➔</span>
+        <span class="city">Dindigul</span>
+        <span class="arrow">➔</span>
+        <span class="city">Kodaikanal</span>
+        <span class="arrow">➔</span>
+        <span class="city">Chennai</span>
+      </div>
+
+      <p class="hero-dates">28 AUG &nbsp;/&nbsp; 29 AUG &nbsp;/&nbsp; 30 AUG</p>
+    </div>
+
+    <div class="scroll-hint">
+      <span style="letter-spacing:3px;">SCROLL</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#00f5ff" stroke-width="2">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       ROUTE VISUAL
+  ═══════════════════════════════════ -->
+  <div class="route-section">
+    <svg viewBox="0 0 900 120" xmlns="http://www.w3.org/2000/svg" style="max-width:860px; width:100%; overflow:visible;">
+      <defs>
+        <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%"   stop-color="#00f5ff"/>
+          <stop offset="50%"  stop-color="#bf5fff"/>
+          <stop offset="100%" stop-color="#ffd700"/>
+        </linearGradient>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="3" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- Route line -->
+      <line x1="80" y1="55" x2="820" y2="55" stroke="url(#lineGrad)" stroke-width="2" stroke-dasharray="8 4" filter="url(#glow)"/>
+
+      <!-- Node: Chennai Egmore -->
+      <circle cx="80"  cy="55" r="18" fill="#03070f" stroke="#00f5ff"  stroke-width="2" filter="url(#glow)"/>
+      <text x="80"  y="59" text-anchor="middle" fill="#00f5ff"  font-size="11" font-family="Orbitron,sans-serif">🚂</text>
+      <text x="80"  y="90" text-anchor="middle" fill="#7ab8c9"  font-size="9"  font-family="Exo 2,sans-serif">Chennai</text>
+      <text x="80"  y="101" text-anchor="middle" fill="#7ab8c9" font-size="8"  font-family="Exo 2,sans-serif">Egmore</text>
+      <text x="80"  y="18" text-anchor="middle" fill="#00f5ff"  font-size="8"  font-family="Orbitron,sans-serif">05:00 AM</text>
+
+      <!-- Node: Dindigul -->
+      <circle cx="300" cy="55" r="18" fill="#03070f" stroke="#bf5fff" stroke-width="2" filter="url(#glow)"/>
+      <text x="300" y="59" text-anchor="middle" fill="#bf5fff" font-size="11" font-family="Orbitron,sans-serif">🚉</text>
+      <text x="300" y="90" text-anchor="middle" fill="#7ab8c9" font-size="9"  font-family="Exo 2,sans-serif">Dindigul</text>
+      <text x="300" y="101" text-anchor="middle" fill="#7ab8c9" font-size="8" font-family="Exo 2,sans-serif">Station</text>
+
+      <!-- Train icon on line day 1 -->
+      <text x="190" y="40" text-anchor="middle" fill="#ffd700" font-size="9" font-family="Exo 2,sans-serif">20627 EXP</text>
+
+      <!-- Node: Kodaikanal -->
+      <circle cx="540" cy="55" r="22" fill="#03070f" stroke="#ffd700" stroke-width="2.5" filter="url(#glow)"/>
+      <text x="540" y="60" text-anchor="middle" fill="#ffd700" font-size="14" font-family="Orbitron,sans-serif">🏔️</text>
+      <text x="540" y="90" text-anchor="middle" fill="#ffd700" font-size="9"  font-family="Exo 2,sans-serif">Kodaikanal</text>
+      <text x="540" y="101" text-anchor="middle" fill="#ffd700" font-size="8" font-family="Exo 2,sans-serif">Sterling Resort</text>
+
+      <!-- Node: Dindigul (return) -->
+      <circle cx="700" cy="55" r="16" fill="#03070f" stroke="#bf5fff" stroke-width="2" filter="url(#glow)"/>
+      <text x="700" y="59" text-anchor="middle" fill="#bf5fff" font-size="10" font-family="Orbitron,sans-serif">🍛</text>
+      <text x="700" y="88" text-anchor="middle" fill="#7ab8c9" font-size="9"  font-family="Exo 2,sans-serif">Dindigul</text>
+      <text x="700" y="99" text-anchor="middle" fill="#7ab8c9" font-size="8"  font-family="Exo 2,sans-serif">(Return)</text>
+
+      <!-- Node: Chennai Tambaram -->
+      <circle cx="820" cy="55" r="18" fill="#03070f" stroke="#39ff14" stroke-width="2" filter="url(#glow)"/>
+      <text x="820" y="59" text-anchor="middle" fill="#39ff14" font-size="11" font-family="Orbitron,sans-serif">🏠</text>
+      <text x="820" y="90" text-anchor="middle" fill="#7ab8c9" font-size="9"  font-family="Exo 2,sans-serif">Chennai</text>
+      <text x="820" y="101" text-anchor="middle" fill="#7ab8c9" font-size="8" font-family="Exo 2,sans-serif">Tambaram</text>
+      <text x="820" y="18"  text-anchor="middle" fill="#39ff14" font-size="8" font-family="Orbitron,sans-serif">06:30 AM</text>
+
+      <!-- Return train label -->
+      <text x="760" y="40" text-anchor="middle" fill="#ffd700" font-size="9" font-family="Exo 2,sans-serif">22624 EXP</text>
+    </svg>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       DAYS AGENDA
+  ═══════════════════════════════════ -->
+  <section>
+    <h2 class="section-title">MISSION TIMELINE</h2>
+    <div class="section-line"></div>
+
+    <!-- ── DAY 1 ── -->
+    <div class="day-card day1">
+      <div class="day-header">
+        <div class="day-icon-wrap">
+          <!-- Train SVG -->
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="8" width="28" height="16" rx="4" stroke="#00f5ff" stroke-width="1.5"/>
+            <rect x="8" y="12" width="8" height="6" rx="1" stroke="#00f5ff" stroke-width="1.2" fill="rgba(0,245,255,0.1)"/>
+            <rect x="20" y="12" width="8" height="6" rx="1" stroke="#00f5ff" stroke-width="1.2" fill="rgba(0,245,255,0.1)"/>
+            <line x1="18" y1="8" x2="18" y2="24" stroke="#00f5ff" stroke-width="1"/>
+            <circle cx="10" cy="27" r="3" stroke="#00f5ff" stroke-width="1.5"/>
+            <circle cx="26" cy="27" r="3" stroke="#00f5ff" stroke-width="1.5"/>
+            <line x1="7" y1="27" x2="29" y2="27" stroke="#00f5ff" stroke-width="1"/>
+          </svg>
+        </div>
+        <div class="day-info">
+          <h2>DAY 1 — FRIDAY, 28TH AUGUST</h2>
+          <p>Journey &amp; Team Engagement</p>
+        </div>
+      </div>
+
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">05:00 AM</div>
+          <div class="tl-title"><span class="tl-icon">🚂</span> Boarding &amp; Departure</div>
+          <div class="tl-detail">Board Train No. <strong>20627 (MS NCJ VB EXP)</strong> from <strong>Chennai Egmore</strong> to <strong>Dindigul</strong>.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">LATE MORNING</div>
+          <div class="tl-title"><span class="tl-icon">🚉</span> Arrival at Dindigul &amp; Refreshment</div>
+          <div class="tl-detail">Arrive at Dindigul Station. Brief stop to freshen up before starting the scenic road trip.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">ON THE WAY</div>
+          <div class="tl-title"><span class="tl-icon">🛣️</span> Travel to Kodaikanal &amp; Snacks</div>
+          <div class="tl-detail">A <strong>3-hour road journey</strong> to the hills. Mid-travel snacks <strong>(Sandwich &amp; Juice)</strong> will be provided in transit.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">02:00 PM</div>
+          <div class="tl-title"><span class="tl-icon">🏨</span> Resort Arrival &amp; Check-In</div>
+          <div class="tl-detail">Estimated arrival at <strong>Sterling Kodai Resort</strong>.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">02:00 PM – 03:00 PM</div>
+          <div class="tl-title"><span class="tl-icon">🍽️</span> Welcome Lunch</div>
+          <div class="tl-detail">Group lunch at the resort's restaurant.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">03:00 PM – 05:00 PM</div>
+          <div class="tl-title"><span class="tl-icon">🌿</span> Free &amp; Relax Time</div>
+          <div class="tl-detail">Unpack, settle into your rooms, and enjoy the resort's premium amenities.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">05:00 PM</div>
+          <div class="tl-title"><span class="tl-icon">☕</span> High Tea</div>
+          <div class="tl-detail">Evening tea/coffee with light snacks at the resort.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">05:30 PM – 07:30 PM</div>
+          <div class="tl-title"><span class="tl-icon">🎯</span> Team Engagement Events</div>
+          <div class="tl-detail">Fun group activities and team-building games.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">08:00 PM – 09:00 PM</div>
+          <div class="tl-title"><span class="tl-icon">🍴</span> Dinner</div>
+          <div class="tl-detail">Buffet dinner at the resort.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">09:00 PM – 11:00 PM</div>
+          <div class="tl-title"><span class="tl-icon">🔥</span> Bonfire &amp; DJ Night</div>
+          <div class="tl-detail">Gather around the bonfire, music, and dance.</div>
+        </div>
+      </div>
+
+      <div class="note-box">
+        <span class="note-icon">⚠️</span>
+        <span>Please maintain decorum at all times during the transit and resort stay.</span>
+      </div>
+    </div>
+
+    <!-- ── DAY 2 ── -->
+    <div class="day-card day2">
+      <div class="day-header">
+        <div class="day-icon-wrap" style="border-color:rgba(191,95,255,0.3)">
+          <!-- Mountains SVG -->
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="18,4 30,28 6,28" stroke="#bf5fff" stroke-width="1.5" fill="rgba(191,95,255,0.08)"/>
+            <polygon points="8,18 18,28 -1,28" stroke="#bf5fff" stroke-width="1.2" fill="rgba(191,95,255,0.06)"/>
+            <line x1="15" y1="10" x2="21" y2="10" stroke="white" stroke-width="1.5" opacity="0.6"/>
+            <circle cx="26" cy="10" r="4" fill="rgba(255,215,0,0.15)" stroke="#ffd700" stroke-width="1"/>
+            <line x1="26" y1="6" x2="26" y2="4" stroke="#ffd700" stroke-width="1"/>
+            <line x1="30" y1="10" x2="32" y2="10" stroke="#ffd700" stroke-width="1"/>
+          </svg>
+        </div>
+        <div class="day-info">
+          <h2>DAY 2 — SATURDAY, 29TH AUGUST</h2>
+          <p>Exploration &amp; Return Journey</p>
+        </div>
+      </div>
+
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">07:30 AM – 08:30 AM</div>
+          <div class="tl-title"><span class="tl-icon">🌅</span> Breakfast</div>
+          <div class="tl-detail">Morning breakfast buffet at the resort.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">09:00 AM ONWARDS</div>
+          <div class="tl-title"><span class="tl-icon">🔑</span> Resort Check-Out</div>
+          <div class="tl-detail">Settle room keys and complete the check-out process.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">09:30 AM – 10:30 AM</div>
+          <div class="tl-title"><span class="tl-icon">🚌</span> Sightseeing Boarding</div>
+          <div class="tl-detail">Buses will be ready and available at the resort entrance.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">10:30 AM SHARP</div>
+          <div class="tl-title"><span class="tl-icon">🚀</span> Departure from Resort</div>
+          <div class="tl-detail">All members must board and leave the resort by <strong>10:30 AM sharp</strong>.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">MORNING – MIDDAY</div>
+          <div class="tl-title"><span class="tl-icon">🚤</span> Sightseeing — Kodai Lake Area</div>
+          <div class="tl-detail">
+            Drop-off at the lake area.
+            <ul>
+              <li><strong>Key Spots:</strong> Kodai Lake, Bryant Park, Coakers Walk</li>
+              <li><strong>Activities:</strong> Cycling / Boating around the lake</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">01:00 PM</div>
+          <div class="tl-title"><span class="tl-icon">📍</span> Group Assembly</div>
+          <div class="tl-detail">Assemble at the designated meeting point near the lake area.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">01:30 PM – 03:00 PM</div>
+          <div class="tl-title"><span class="tl-icon">🍽️</span> Lunch</div>
+          <div class="tl-detail">Group lunch at <strong>Hotel Jai</strong>.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">03:30 PM</div>
+          <div class="tl-title"><span class="tl-icon">⬇️</span> Departure from Kodaikanal</div>
+          <div class="tl-detail">Board the buses to begin the downhill journey.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">05:30 PM – 06:00 PM</div>
+          <div class="tl-title"><span class="tl-icon">🌳</span> Evening Break</div>
+          <div class="tl-detail">Refreshment stop at <strong>Eden Garden</strong>.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">07:30 PM – 08:30 PM</div>
+          <div class="tl-title"><span class="tl-icon">🍛</span> Dinner</div>
+          <div class="tl-detail">Dinner stop at <strong>Venu Biriyani</strong> &amp; <strong>Sree Balaji Bhavan</strong> (Dindigul area).</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">09:15 PM</div>
+          <div class="tl-title"><span class="tl-icon">🚉</span> Station Arrival</div>
+          <div class="tl-detail">Reach <strong>Dindigul Railway Station</strong> for departure.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-time">09:45 PM (21:45)</div>
+          <div class="tl-title"><span class="tl-icon">🚂</span> Boarding Train to Chennai</div>
+          <div class="tl-detail">Board Train No. <strong>22624 (MDU MS SF EXP)</strong> back to <strong>Chennai Egmore</strong>.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DAY 3 ── -->
+    <div class="day-card day3">
+      <div class="day-header">
+        <div class="day-icon-wrap" style="border-color:rgba(255,215,0,0.3)">
+          <!-- Home/sunrise SVG -->
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="18" cy="14" r="6" stroke="#ffd700" stroke-width="1.5" fill="rgba(255,215,0,0.1)"/>
+            <line x1="18" y1="4"  x2="18" y2="2"  stroke="#ffd700" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="27" y1="8"  x2="29" y2="6"  stroke="#ffd700" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="30" y1="14" x2="34" y2="14" stroke="#ffd700" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="6"  y1="14" x2="2"  y2="14" stroke="#ffd700" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="9"  y1="8"  x2="7"  y2="6"  stroke="#ffd700" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="4"  y1="26" x2="32" y2="26" stroke="#ffd700" stroke-width="1" opacity="0.5"/>
+            <polygon points="18,20 10,28 26,28" stroke="#ffd700" stroke-width="1.2" fill="rgba(255,215,0,0.07)"/>
+            <rect x="15" y="23" width="6" height="5" stroke="#ffd700" stroke-width="1" fill="rgba(255,215,0,0.1)"/>
+          </svg>
+        </div>
+        <div class="day-info">
+          <h2>DAY 3 — SUNDAY, 30TH AUGUST</h2>
+          <p>Homebound</p>
+        </div>
+      </div>
+
+      <div class="timeline" style="padding-left:36px;">
+        <div class="tl-item" style="--delay:0s">
+          <div class="tl-dot" style="background:var(--neon-gold); box-shadow: 0 0 10px var(--neon-gold);"></div>
+          <div class="tl-time" style="color:var(--neon-gold);">06:30 AM</div>
+          <div class="tl-title"><span class="tl-icon">🏠</span> Arrive at Chennai Tambaram Railway Station</div>
+          <div class="tl-detail">Safe arrival home after a memorable getaway. Welcome back, team!</div>
+        </div>
+      </div>
+
+      <!-- Symbolic arrival illustration -->
+      <div style="text-align:center; margin-top: 32px; padding: 20px;">
+        <svg viewBox="0 0 500 140" xmlns="http://www.w3.org/2000/svg" style="max-width:480px; width:100%;">
+          <defs>
+            <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#03070f"/>
+              <stop offset="100%" stop-color="#0a1628"/>
+            </linearGradient>
+            <filter id="glow2">
+              <feGaussianBlur stdDeviation="2.5" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <!-- Sky -->
+          <rect width="500" height="140" fill="url(#skyGrad)" rx="16"/>
+          <!-- Stars -->
+          <circle cx="40"  cy="15" r="1.2" fill="white" opacity="0.7"/>
+          <circle cx="100" cy="25" r="1"   fill="white" opacity="0.5"/>
+          <circle cx="180" cy="10" r="1.5" fill="white" opacity="0.8"/>
+          <circle cx="280" cy="20" r="1"   fill="white" opacity="0.6"/>
+          <circle cx="370" cy="8"  r="1.2" fill="white" opacity="0.7"/>
+          <circle cx="450" cy="18" r="1"   fill="white" opacity="0.5"/>
+          <!-- Rising sun -->
+          <circle cx="250" cy="80" r="32" fill="rgba(255,215,0,0.12)" stroke="#ffd700" stroke-width="1.5" filter="url(#glow2)"/>
+          <circle cx="250" cy="80" r="20" fill="rgba(255,215,0,0.2)" stroke="#ffd700" stroke-width="1.5"/>
+          <!-- Sun rays -->
+          <line x1="250" y1="44" x2="250" y2="36" stroke="#ffd700" stroke-width="1.5" opacity="0.7"/>
+          <line x1="250" y1="116" x2="250" y2="124" stroke="#ffd700" stroke-width="1.5" opacity="0.7"/>
+          <line x1="214" y1="80" x2="206" y2="80" stroke="#ffd700" stroke-width="1.5" opacity="0.7"/>
+          <line x1="286" y1="80" x2="294" y2="80" stroke="#ffd700" stroke-width="1.5" opacity="0.7"/>
+          <line x1="225" y1="55" x2="219" y2="49" stroke="#ffd700" stroke-width="1.5" opacity="0.6"/>
+          <line x1="275" y1="55" x2="281" y2="49" stroke="#ffd700" stroke-width="1.5" opacity="0.6"/>
+          <line x1="225" y1="105" x2="219" y2="111" stroke="#ffd700" stroke-width="1.5" opacity="0.6"/>
+          <line x1="275" y1="105" x2="281" y2="111" stroke="#ffd700" stroke-width="1.5" opacity="0.6"/>
+          <!-- Houses -->
+          <polygon points="60,100 80,78 100,100"  fill="rgba(0,245,255,0.08)" stroke="#00f5ff" stroke-width="1"/>
+          <rect x="68" y="100" width="24" height="18" fill="rgba(0,245,255,0.06)" stroke="#00f5ff" stroke-width="1"/>
+          <polygon points="380,100 400,78 420,100" fill="rgba(191,95,255,0.08)" stroke="#bf5fff" stroke-width="1"/>
+          <rect x="388" y="100" width="24" height="18" fill="rgba(191,95,255,0.06)" stroke="#bf5fff" stroke-width="1"/>
+          <!-- Ground -->
+          <line x1="0" y1="118" x2="500" y2="118" stroke="rgba(0,245,255,0.2)" stroke-width="1"/>
+          <!-- Train tracks -->
+          <line x1="0" y1="125" x2="500" y2="125" stroke="rgba(255,215,0,0.4)" stroke-width="2"/>
+          <line x1="0" y1="132" x2="500" y2="132" stroke="rgba(255,215,0,0.4)" stroke-width="2"/>
+          <!-- Sleepers -->
+          <line x1="20"  y1="123" x2="20"  y2="134" stroke="rgba(255,215,0,0.3)" stroke-width="3"/>
+          <line x1="60"  y1="123" x2="60"  y2="134" stroke="rgba(255,215,0,0.3)" stroke-width="3"/>
+          <line x1="100" y1="123" x2="100" y2="134" stroke="rgba(255,215,0,0.3)" stroke-width="3"/>
+          <line x1="140" y1="123" x2="140" y2="134" stroke="rgba(255,215,0,0.3)" stroke-width="3"/>
+          <line x1="180" y1="123" x2="180" y2="134" stroke="rgba(255,215,0,0.3)" stroke-width="3"/>
+          <line x1="220" y1="123" x2="220" y2="134" stroke="rgba(255,215,0,0.3)" stroke-width="3"/>
+          <line x1="260" y1="123" x2="260" y2="134" stroke="rgba(255,215,0,0.3)" stroke-width="3"/>
+          <line x1="300" y1="123" x2="300" y2="134" stroke="rgba(255,215,0,0.3)" stroke-width="3"/>
+          <line x1="340" y1="123" x2="340" y2="134" stroke="rgba(255,215,0,0.3)" stroke-width="3"/>
+          <line x1="380" y1="123" x2="380" y2="134" stroke="rgba(255,215,0,0.3)" stroke-width="3"/>
+          <line x1="420" y1="123" x2="420" y2="134" stroke="rgba(255,215,0,0.3)" stroke-width="3"/>
+          <line x1="460" y1="123" x2="460" y2="134" stroke="rgba(255,215,0,0.3)" stroke-width="3"/>
+          <!-- Text -->
+          <text x="250" y="68" text-anchor="middle" fill="#ffd700" font-family="Orbitron,sans-serif" font-size="8" opacity="0.9">WELCOME HOME</text>
+          <text x="250" y="95" text-anchor="middle" fill="#ffd700" font-family="Orbitron,sans-serif" font-size="7" opacity="0.7">06:30 AM — TAMBARAM</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════
+       CHECKLIST
+  ═══════════════════════════════════ -->
+  <section>
+    <h2 class="section-title">MISSION BRIEFING</h2>
+    <div class="section-line"></div>
+
+    <!-- Symbolic Icons Row -->
+    <div style="display:flex; justify-content:center; gap:30px; flex-wrap:wrap; margin-bottom: 44px;">
+
+      <!-- Punctuality -->
+      <div style="text-align:center;">
+        <svg viewBox="0 0 80 80" width="80" height="80" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="40" cy="40" r="34" stroke="#00f5ff" stroke-width="2" fill="rgba(0,245,255,0.04)"/>
+          <circle cx="40" cy="40" r="28" stroke="#00f5ff" stroke-width="1" stroke-dasharray="4 3" fill="none" opacity="0.4"/>
+          <line x1="40" y1="14" x2="40" y2="40" stroke="#ffd700" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="40" y1="40" x2="54" y2="50" stroke="#00f5ff" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="40" cy="40" r="3" fill="#00f5ff"/>
+          <line x1="40" y1="10" x2="40" y2="14" stroke="#00f5ff" stroke-width="3" stroke-linecap="round"/>
+          <line x1="40" y1="66" x2="40" y2="70" stroke="#00f5ff" stroke-width="3" stroke-linecap="round"/>
+          <line x1="10" y1="40" x2="14" y2="40" stroke="#00f5ff" stroke-width="3" stroke-linecap="round"/>
+          <line x1="66" y1="40" x2="70" y2="40" stroke="#00f5ff" stroke-width="3" stroke-linecap="round"/>
+          <text x="40" y="76" text-anchor="middle" fill="#7ab8c9" font-size="7" font-family="Exo 2,sans-serif">PUNCTUALITY</text>
+        </svg>
+      </div>
+
+      <!-- Dress Code -->
+      <div style="text-align:center;">
+        <svg viewBox="0 0 80 80" width="80" height="80" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="40,8 52,22 52,70 28,70 28,22" stroke="#bf5fff" stroke-width="1.5" fill="rgba(191,95,255,0.06)"/>
+          <polygon points="40,8 28,22 18,18 22,10" stroke="#bf5fff" stroke-width="1.5" fill="rgba(191,95,255,0.08)"/>
+          <polygon points="40,8 52,22 62,18 58,10" stroke="#bf5fff" stroke-width="1.5" fill="rgba(191,95,255,0.08)"/>
+          <path d="M32 22 Q40 30 48 22" stroke="#bf5fff" stroke-width="1.5" fill="none"/>
+          <!-- Snowflake for jacket -->
+          <line x1="60" y1="55" x2="72" y2="55" stroke="#00f5ff" stroke-width="1.5"/>
+          <line x1="66" y1="49" x2="66" y2="61" stroke="#00f5ff" stroke-width="1.5"/>
+          <line x1="62" y1="51" x2="70" y2="59" stroke="#00f5ff" stroke-width="1" opacity="0.7"/>
+          <line x1="70" y1="51" x2="62" y2="59" stroke="#00f5ff" stroke-width="1" opacity="0.7"/>
+          <text x="40" y="78" text-anchor="middle" fill="#7ab8c9" font-size="7" font-family="Exo 2,sans-serif">DRESS CODE</text>
+        </svg>
+      </div>
+
+      <!-- Essentials -->
+      <div style="text-align:center;">
+        <svg viewBox="0 0 80 80" width="80" height="80" xmlns="http://www.w3.org/2000/svg">
+          <!-- Backpack -->
+          <rect x="22" y="22" width="36" height="40" rx="6" stroke="#ffd700" stroke-width="1.5" fill="rgba(255,215,0,0.04)"/>
+          <path d="M30 22 Q30 14 40 14 Q50 14 50 22" stroke="#ffd700" stroke-width="1.5" fill="none"/>
+          <rect x="28" y="30" width="24" height="14" rx="3" stroke="#ffd700" stroke-width="1" fill="rgba(255,215,0,0.06)"/>
+          <!-- Umbrella icon small -->
+          <path d="M56 15 Q62 9 68 15" stroke="#00f5ff" stroke-width="1.2" fill="rgba(0,245,255,0.1)"/>
+          <line x1="62" y1="15" x2="62" y2="22" stroke="#00f5ff" stroke-width="1.2"/>
+          <text x="40" y="78" text-anchor="middle" fill="#7ab8c9" font-size="7" font-family="Exo 2,sans-serif">ESSENTIALS</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="checklist-grid">
+      <div class="check-card">
+        <div class="check-num">01</div>
+        <div class="check-text">
+          <h4>⏰ Punctuality</h4>
+          <p>Please adhere strictly to the assembly and boarding times so the group stays on schedule.</p>
+        </div>
+      </div>
+      <div class="check-card">
+        <div class="check-num">02</div>
+        <div class="check-text">
+          <h4>👕 Dress Code</h4>
+          <p>Casual and comfortable clothing. Carrying a light jacket, sweater, or shawl is highly recommended as temperatures drop in Kodaikanal.</p>
+        </div>
+      </div>
+      <div class="check-card">
+        <div class="check-num">03</div>
+        <div class="check-text">
+          <h4>🎒 Keep Handy</h4>
+          <p>ID proof, comfortable walking shoes, umbrella/raincoat (in case of sudden showers), and any personal medications.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════
+       DESTINATION HIGHLIGHTS
+  ═══════════════════════════════════ -->
+  <section>
+    <h2 class="section-title">DESTINATION INTEL</h2>
+    <div class="section-line"></div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:20px;">
+
+      <!-- Kodai Lake -->
+      <div class="day-card" style="margin-bottom:0; text-align:center; padding:24px 16px;">
+        <svg viewBox="0 0 100 80" width="90" height="72" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:12px;">
+          <defs>
+            <linearGradient id="waterGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#00f5ff" stop-opacity="0.4"/>
+              <stop offset="100%" stop-color="#00f5ff" stop-opacity="0.05"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="50" cy="50" rx="44" ry="22" fill="url(#waterGrad)" stroke="#00f5ff" stroke-width="1.5"/>
+          <!-- Ripples -->
+          <ellipse cx="50" cy="50" rx="30" ry="14" fill="none" stroke="#00f5ff" stroke-width="0.8" opacity="0.4"/>
+          <ellipse cx="50" cy="50" rx="16" ry="8"  fill="none" stroke="#00f5ff" stroke-width="0.8" opacity="0.3"/>
+          <!-- Boat -->
+          <path d="M38 44 L50 38 L62 44 Z" fill="rgba(255,215,0,0.3)" stroke="#ffd700" stroke-width="1"/>
+          <line x1="50" y1="38" x2="50" y2="30" stroke="#ffd700" stroke-width="1"/>
+          <line x1="44" y1="32" x2="56" y2="32" stroke="#ffd700" stroke-width="1"/>
+          <!-- Mountains bg -->
+          <polygon points="0,48 20,28 40,48" fill="rgba(0,245,255,0.05)" stroke="rgba(0,245,255,0.2)" stroke-width="1"/>
+          <polygon points="60,48 80,20 100,48" fill="rgba(0,245,255,0.05)" stroke="rgba(0,245,255,0.2)" stroke-width="1"/>
+        </svg>
+        <div style="font-family:'Orbitron',sans-serif; font-size:0.75rem; color:var(--neon-cyan); margin-bottom:5px;">KODAI LAKE</div>
+        <div style="font-size:0.78rem; color:var(--text-dim);">Boating &amp; Cycling</div>
+      </div>
+
+      <!-- Bryant Park -->
+      <div class="day-card" style="margin-bottom:0; text-align:center; padding:24px 16px;">
+        <svg viewBox="0 0 100 80" width="90" height="72" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:12px;">
+          <!-- Trees -->
+          <polygon points="20,60 32,30 44,60" fill="rgba(57,255,20,0.1)" stroke="#39ff14" stroke-width="1.2"/>
+          <polygon points="28,60 40,20 52,60" fill="rgba(57,255,20,0.12)" stroke="#39ff14" stroke-width="1.2"/>
+          <polygon points="48,60 60,30 72,60" fill="rgba(57,255,20,0.1)" stroke="#39ff14" stroke-width="1.2"/>
+          <polygon points="58,60 70,18 82,60" fill="rgba(57,255,20,0.12)" stroke="#39ff14" stroke-width="1.2"/>
+          <line x1="32" y1="60" x2="32" y2="70" stroke="#39ff14" stroke-width="1.5"/>
+          <line x1="40" y1="60" x2="40" y2="70" stroke="#39ff14" stroke-width="1.5"/>
+          <line x1="60" y1="60" x2="60" y2="70" stroke="#39ff14" stroke-width="1.5"/>
+          <line x1="70" y1="60" x2="70" y2="70" stroke="#39ff14" stroke-width="1.5"/>
+          <line x1="0" y1="70" x2="100" y2="70" stroke="#39ff14" stroke-width="1" opacity="0.4"/>
+          <!-- Flowers -->
+          <circle cx="15" cy="68" r="3" fill="rgba(191,95,255,0.4)" stroke="#bf5fff" stroke-width="0.8"/>
+          <circle cx="85" cy="66" r="3" fill="rgba(255,215,0,0.4)" stroke="#ffd700" stroke-width="0.8"/>
+        </svg>
+        <div style="font-family:'Orbitron',sans-serif; font-size:0.75rem; color:var(--neon-green); margin-bottom:5px;">BRYANT PARK</div>
+        <div style="font-size:0.78rem; color:var(--text-dim);">Nature Walk</div>
+      </div>
+
+      <!-- Coakers Walk -->
+      <div class="day-card" style="margin-bottom:0; text-align:center; padding:24px 16px;">
+        <svg viewBox="0 0 100 80" width="90" height="72" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:12px;">
+          <!-- Path -->
+          <path d="M5,70 Q25,40 50,35 Q75,30 95,20" stroke="#bf5fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <!-- Railings -->
+          <path d="M5,74 Q25,44 50,39 Q75,34 95,24" stroke="rgba(191,95,255,0.4)" stroke-width="1" fill="none" stroke-dasharray="4 3"/>
+          <!-- Mist/clouds -->
+          <ellipse cx="60" cy="55" rx="20" ry="8" fill="rgba(191,95,255,0.06)" stroke="rgba(191,95,255,0.2)" stroke-width="1"/>
+          <ellipse cx="80" cy="45" rx="16" ry="6" fill="rgba(0,245,255,0.04)" stroke="rgba(0,245,255,0.15)" stroke-width="1"/>
+          <!-- Silhouette persons -->
+          <circle cx="30" cy="54" r="3" fill="#bf5fff" opacity="0.7"/>
+          <line x1="30" y1="57" x2="30" y2="65" stroke="#bf5fff" stroke-width="1.5" opacity="0.7"/>
+          <circle cx="50" cy="48" r="3" fill="#bf5fff" opacity="0.7"/>
+          <line x1="50" y1="51" x2="50" y2="59" stroke="#bf5fff" stroke-width="1.5" opacity="0.7"/>
+          <!-- Valley below -->
+          <polygon points="0,80 30,60 60,70 100,55 100,80" fill="rgba(0,245,255,0.04)"/>
+        </svg>
+        <div style="font-family:'Orbitron',sans-serif; font-size:0.75rem; color:var(--neon-purple); margin-bottom:5px;">COAKERS WALK</div>
+        <div style="font-size:0.78rem; color:var(--text-dim);">Scenic Stroll</div>
+      </div>
+
+      <!-- Bonfire Night -->
+      <div class="day-card" style="margin-bottom:0; text-align:center; padding:24px 16px;">
+        <svg viewBox="0 0 100 80" width="90" height="72" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:12px;">
+          <defs>
+            <radialGradient id="fireGlow" cx="50%" cy="70%" r="50%">
+              <stop offset="0%"   stop-color="#ffd700" stop-opacity="0.4"/>
+              <stop offset="100%" stop-color="#ff4500" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="50" cy="65" rx="30" ry="10" fill="url(#fireGlow)"/>
+          <!-- Logs -->
+          <line x1="30" y1="68" x2="70" y2="62" stroke="#8B4513" stroke-width="4" stroke-linecap="round"/>
+          <line x1="35" y1="62" x2="65" y2="68" stroke="#8B4513" stroke-width="4" stroke-linecap="round"/>
+          <!-- Flames -->
+          <path d="M42,62 Q38,48 44,38 Q46,50 50,44 Q52,36 56,28 Q54,46 60,38 Q58,52 62,62" fill="rgba(255,100,0,0.6)" stroke="none"/>
+          <path d="M44,62 Q40,50 46,40 Q48,52 50,46 Q52,38 56,30 Q55,48 59,40 Q57,54 60,62" fill="rgba(255,200,0,0.5)" stroke="none"/>
+          <path d="M47,62 Q44,52 48,44 Q50,50 52,44 Q53,40 55,34 Q54,50 57,44 Q56,56 57,62" fill="rgba(255,240,100,0.6)" stroke="none"/>
+          <!-- Stars above fire -->
+          <circle cx="20" cy="15" r="1" fill="white" opacity="0.8"/>
+          <circle cx="50" cy="8"  r="1.5" fill="white" opacity="0.9"/>
+          <circle cx="80" cy="12" r="1" fill="white" opacity="0.7"/>
+          <circle cx="90" cy="25" r="1" fill="white" opacity="0.6"/>
+          <!-- Music note -->
+          <text x="78" y="35" fill="#ffd700" font-size="14" opacity="0.7">♪</text>
+          <text x="12" y="30" fill="#ffd700" font-size="10" opacity="0.6">♫</text>
+        </svg>
+        <div style="font-family:'Orbitron',sans-serif; font-size:0.75rem; color:var(--neon-gold); margin-bottom:5px;">BONFIRE &amp; DJ</div>
+        <div style="font-size:0.78rem; color:var(--text-dim);">Night Vibes</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════ -->
+  <div class="footer">
+    <!-- Confetti SVG -->
+    <svg viewBox="0 0 400 60" width="100%" style="max-width:400px; margin-bottom:20px; display:block; margin-left:auto; margin-right:auto;" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="40"  cy="30" r="4" fill="#ffd700" opacity="0.7"/>
+      <circle cx="80"  cy="18" r="3" fill="#00f5ff" opacity="0.8"/>
+      <circle cx="130" cy="35" r="5" fill="#bf5fff" opacity="0.6"/>
+      <circle cx="180" cy="12" r="3" fill="#39ff14" opacity="0.7"/>
+      <circle cx="220" cy="40" r="4" fill="#ffd700" opacity="0.8"/>
+      <circle cx="270" cy="20" r="3" fill="#00f5ff" opacity="0.6"/>
+      <circle cx="320" cy="32" r="5" fill="#bf5fff" opacity="0.7"/>
+      <circle cx="365" cy="15" r="3" fill="#39ff14" opacity="0.8"/>
+      <rect x="60"  y="22" width="6"  height="6"  rx="1" fill="#bf5fff" opacity="0.6" transform="rotate(25,63,25)"/>
+      <rect x="155" y="30" width="5"  height="5"  rx="1" fill="#ffd700" opacity="0.7" transform="rotate(-15,157,32)"/>
+      <rect x="250" y="10" width="7"  height="7"  rx="1" fill="#00f5ff" opacity="0.6" transform="rotate(40,253,13)"/>
+      <rect x="340" y="28" width="5"  height="5"  rx="1" fill="#39ff14" opacity="0.7" transform="rotate(20,342,30)"/>
+    </svg>
+    <div class="footer-msg">Have a wonderful &amp; safe team outing!</div>
+    <p class="footer-sub" style="margin-top:8px;">28 AUG – 30 AUG 2026 &nbsp;·&nbsp; KODAIKANAL &nbsp;·&nbsp; STERLING RESORT</p>
+    <p style="color:rgba(122,184,201,0.3); font-size:0.7rem; margin-top:20px; letter-spacing:2px;">TEAM OUTING AGENDA — DRAFT</p>
+  </div>
+
+</div><!-- end page-wrapper -->
+
+<script>
+  // ── STARFIELD ──
+  const canvas = document.getElementById('starfield');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+
+  function resize() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  function createStars(n) {
+    stars = [];
+    for (let i = 0; i < n; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.4 + 0.2,
+        a: Math.random(),
+        speed: Math.random() * 0.4 + 0.1,
+        twinkleSpeed: Math.random() * 0.02 + 0.005,
+        twinkleDir: Math.random() > 0.5 ? 1 : -1
+      });
+    }
+  }
+
+  function drawStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(s => {
+      s.a += s.twinkleSpeed * s.twinkleDir;
+      if (s.a > 1 || s.a < 0.1) s.twinkleDir *= -1;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(200,230,255,${s.a})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(drawStars);
+  }
+
+  resize();
+  createStars(200);
+  drawStars();
+  window.addEventListener('resize', () => { resize(); createStars(200); });
+
+  // ── FLOATING PARTICLES ──
+  function spawnParticle() {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 4 + 2;
+    const colors = ['rgba(0,245,255,0.6)', 'rgba(191,95,255,0.6)', 'rgba(255,215,0,0.5)'];
+    p.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}vw;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-duration:${Math.random()*12+8}s;
+      animation-delay:${Math.random()*6}s;
+      box-shadow: 0 0 ${size*2}px currentColor;
+    `;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 20000);
+  }
+
+  for (let i = 0; i < 20; i++) spawnParticle();
+  setInterval(spawnParticle, 2500);
+
+  // ── SCROLL REVEAL ──
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.day-card, .check-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(40px)';
+    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
